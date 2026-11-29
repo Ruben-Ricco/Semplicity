@@ -2,7 +2,7 @@
 
 > File di contesto unico: cosa stiamo costruendo, perché, con quali regole e in che ordine.
 > Va messo nella radice del repository e aggiornato alla chiusura di ogni incremento.
-> Ultimo aggiornamento: 29 novembre 2026 (agente su n8n).
+> Ultimo aggiornamento: 29 novembre 2026 (agente in codice nostro su piani gratuiti).
 
 ---
 
@@ -28,12 +28,13 @@ Una web app installata sulla Home (PWA) mostra l'archivio in schede grandi.
 6. **AI solo dove serve**: Haiku per messaggi semplici, Sonnet per foto e casi difficili; il riepilogo mattutino è generato da codice, senza AI.
 7. **Tutto documentato**: è anche un progetto portfolio. Ogni scelta va spiegata nel diario delle fasi, per ricavarne un metodo riutilizzabile per digitalizzare altre imprese.
 8. **Studio e pratica insieme**: il progetto applica il corso Full Stack AI Business Transformation Specialist e il metodo Product Owner. Avanza al passo del corso: strategia e analisi durante i Moduli 1–2, costruzione dal Modulo 3. Sicurezza, limiti di costo e registri minimi si costruiscono subito e si rafforzano più avanti.
-9. **n8n oggi, codice domani**: l'agente gira su n8n per arrivare prima a qualcosa di provabile, ma è costruito per passare a codice senza rifare nulla (sezione 4b). Per ora lo usa solo papà, nessuna commercializzazione.
+9. **Gratis e nostro, pronto a crescere**: l'agente è codice nostro su piani gratuiti, senza servizi a pagamento per l'orchestrazione. Per ora lo usa solo papà, nessuna commercializzazione; la struttura (sezione 4b) permette di passare a piani a pagamento e a più clienti senza rifare nulla.
 
 ## 4. Architettura
 
-L'agente WhatsApp gira su **n8n** (automazioni visuali); archivio e regole stanno in **Supabase**;
-codice solo dove serve (web app).
+Un solo progetto **Next.js su Vercel (piano Hobby, gratuito)** contiene sia l'agente WhatsApp (route API)
+sia la web app. Archivio e regole stanno in **Supabase (piano Free)**. Nessun servizio a pagamento
+per l'orchestrazione: si pagano solo i consumi di Claude API e, oltre le soglie gratuite, WhatsApp.
 
 ```
 Papà (WhatsApp: testo, vocali, foto)
@@ -42,40 +43,49 @@ Papà (WhatsApp: testo, vocali, foto)
 WhatsApp Business Cloud API (Meta)
         │  webhook
         ▼
-n8n  — solo orchestrazione: riceve, smista, chiama, risponde
+Next.js su Vercel Hobby — /api/whatsapp (orchestrazione, codice nostro)
   ├─► Trascrizione vocali
-  ├─► Claude API (Haiku / Sonnet) con i prompt presi da prompts/ nel repo
+  ├─► Claude API (Haiku / Sonnet) con i prompt di prompts/
   └─► Supabase RPC (funzioni SQL): controllo limiti, salva bolletta, cerca, ...
                 │
                 ▼
-     Supabase (database con tenant_id + RLS, storage foto)
+     Supabase Free (database con tenant_id + RLS, storage foto)
         │                         │
         ▼                         ▼
-Google Calendar ──► iPhone    Web app PWA su Vercel (Next.js)
+Google Calendar ──► iPhone    Web app PWA (stesso progetto Next.js)
 
-n8n Schedule 7:00 ──► vista SQL "agenda di oggi" ──► template WhatsApp
+Vercel Cron 7:00 ──► /api/riepilogo ──► vista SQL "agenda di oggi" ──► template WhatsApp
 ```
 
-**Stack**: n8n, Supabase (DB, storage, auth, funzioni SQL), WhatsApp Business Cloud API, Claude API,
-trascrizione vocale, Google Calendar API, Next.js su Vercel per la web app, GitHub per codice, workflow e backlog.
+**Stack**: Next.js (TypeScript) su Vercel Hobby, Supabase Free (DB, storage, auth, funzioni SQL),
+WhatsApp Business Cloud API, Claude API, trascrizione vocale, Google Calendar API, GitHub per codice e backlog.
 
-## 4b. Come restiamo pronti a passare al codice
+**Limiti dei piani gratuiti da tenere a mente** (verificare sulle pagine prezzi al momento):
+- Vercel Hobby è solo per uso non commerciale: va bene finché lo usa papà; se si vende, si passa a Pro.
+- Una funzione ha un tempo massimo di esecuzione: il webhook risponde subito a Meta e la lettura della foto continua in background.
+- Il cron gratuito di Vercel gira al massimo una volta al giorno: basta per il riepilogo delle 7:00.
+- Supabase Free mette in pausa i progetti inattivi per una settimana: con l'uso quotidiano non succede.
 
-Regola: **n8n decide solo l'ordine dei passi, non contiene regole di business**. Tutto ciò che conta vive
-fuori da n8n, versionato nel repo, così un domani si sostituisce n8n con codice che chiama le stesse cose.
+## 4b. Come restiamo pronti a crescere
+
+Regola: **l'orchestrazione è sottile, le regole stanno fuori**. Il codice in `/api/whatsapp` decide solo
+l'ordine dei passi; tutto ciò che conta vive in pezzi separati e versionati, riusabili da qualunque orchestratore
+(il nostro codice oggi, un servizio a pagamento o n8n domani).
 
 | Cosa | Dove vive | Perché |
 |---|---|---|
 | Schema dati, con `tenant_id` su ogni tabella e RLS | `supabase/migrations/` | Multi-cliente già pronto |
-| Regole (limiti, salvataggio, ricerche, scadenze) | Funzioni SQL Supabase chiamate via RPC | Le chiama n8n oggi, il codice domani |
-| Prompt dell'AI | `prompts/*.md` nel repo, con versione | Si cambiano senza toccare i workflow |
-| Strumenti dell'agente (nome, input, output) | `contracts/*.json` (JSON Schema) | Stesso contratto per n8n e per il codice |
-| Workflow n8n | `n8n/workflows/*.json` esportati a ogni modifica | Storia delle versioni e ripristino |
-| Segreti | Credenziali n8n e variabili Vercel/Supabase | Mai nel repo (pubblico) |
+| Regole (limiti, salvataggio, ricerche, scadenze) | Funzioni SQL Supabase chiamate via RPC | Indipendenti da chi orchestra |
+| Prompt dell'AI | `prompts/*.md` nel repo, con versione | Si cambiano senza toccare il codice |
+| Strumenti dell'agente (nome, input, output) | `contracts/*.json` (JSON Schema) | Stesso contratto per qualunque orchestratore |
+| Accesso ai servizi esterni (WhatsApp, Claude, trascrizione) | Un modulo per servizio in `src/lib/` | Si cambia fornitore toccando un solo file |
+| Segreti | Variabili d'ambiente di Vercel e Supabase | Mai nel repo (pubblico) |
 
-Divieti nei workflow: niente nodi "Code" con logica di business (solo piccole trasformazioni di formato),
-niente query SQL scritte dentro n8n (solo chiamate RPC), niente prompt scritti dentro i nodi.
-Un workflow per flusso: `ingresso-whatsapp`, `bolletta-da-foto`, `conferma`, `riepilogo-mattutino`.
+Un handler per flusso: `ingresso-whatsapp`, `bolletta-da-foto`, `conferma`, `riepilogo-mattutino`.
+
+**n8n come esperimento**: Ruben lo prova in locale (Docker o `npx n8n`) per capire come funziona,
+fuori dal percorso critico. Con le regole già in SQL e i prompt in `prompts/`, un workflow n8n può chiamare
+le stesse cose: è anche la prova che la separazione funziona.
 
 ## 5. Sezioni del prodotto (scaletta completa)
 
@@ -134,7 +144,7 @@ Foto illeggibile → chiede di rifarla; al massimo 2 tentativi.
 |---|---|---|---|
 | 0 Fondamenta | — | Repo, board, database con isolamento tra clienti | Test di isolamento superati, migrazione applicata su Supabase EU |
 | 1 Valore e analisi | 1–2 | Perché e come: tecnologie per flusso, metriche di guardia, baseline e KPI, AS-IS e TO-BE con papà | Baseline misurata e KPI concordati con papà |
-| 2 Canale | 3 | n8n acceso, webhook WhatsApp di prova, progettazione dell'assistente bollette | Il numero di test risponde "ricevuto" tramite n8n |
+| 2 Canale | 3 | Progetto Next.js su Vercel, webhook WhatsApp di prova, progettazione dell'assistente bollette | Il numero di test risponde "ricevuto" |
 | 3 Bolletta da foto | 4–7 | Lettura, conferma, archivio, tetto giornaliero | Papà fotografa una bolletta e la ritrova in archivio |
 | 4 Scadenze | 4–7 | Promemoria e riepilogo delle 7:00 | Arrivano promemoria e riepilogo |
 | 5 Documenti di casa | 6–7 | Archivio e ricerca dei documenti | "Trovami il libretto della caldaia" restituisce il documento |
@@ -152,9 +162,9 @@ Foto illeggibile → chiede di rifarla; al massimo 2 tentativi.
 | VAL-01 | 1 | Come Ruben voglio sapere quale tecnologia usa ogni flusso | Ogni flusso della sezione 6 ha tecnologia (codice, Haiku, Sonnet, agente) e motivo; flussi senza AI dichiarati |
 | VAL-02 | 1 | Come Ruben voglio una metrica di guardia per ogni funzione AI | Ogni funzione ha schema, automazione o affiancamento, metrica di guardia |
 | VAL-03 | 1 | Come Ruben voglio misurare la situazione di partenza di papà | Baseline misurata (scadenze perse in 12 mesi, minuti per ritrovare 5 documenti, ore settimanali sulle carte) e 3–5 KPI con partenza, obiettivo, fonte, frequenza |
-| B-05 | 2 | Come Ruben voglio n8n acceso e raggiungibile in HTTPS | n8n online, credenziali impostate, export dei workflow nel repo |
-| B-06 | 2 | Come Ruben voglio la struttura del repo per restare pronti al codice | Cartelle prompts/, contracts/, n8n/ con README e regole della sezione 4b |
-| B-04 | 2 | Come Ruben voglio ricevere i messaggi WhatsApp di prova | Workflow n8n `ingresso-whatsapp` risponde "ricevuto" al numero di test |
+| B-05 | 2 | Come Ruben voglio il progetto Next.js online su Vercel Hobby | Deploy automatico da GitHub, variabili d'ambiente impostate, pagina di stato raggiungibile in HTTPS |
+| B-06 | 2 | Come Ruben voglio la struttura del repo per restare pronti al codice | Cartelle prompts/, contracts/, src/lib/ con README e regole della sezione 4b |
+| B-04 | 2 | Come Ruben voglio ricevere i messaggi WhatsApp di prova | La route `/api/whatsapp` risponde "ricevuto" al numero di test |
 | C-01 | 3 | Come papà voglio mandare la foto di una bolletta e sapere cosa è stato letto | Risposta con fornitore, importo, scadenza in meno di 30 secondi |
 | C-02 | 3 | Come papà voglio confermare o correggere con un tocco | Pulsanti Sì / Cambia; la correzione aggiorna i dati |
 | C-03 | 3 | Come papà voglio che la bolletta resti in archivio con la foto | Riga nella tabella bollette e immagine nello storage |
@@ -171,22 +181,12 @@ Le voci con **[Ruben]** richiedono le tue mani; le altre le fa l'assistente.
 2. **[Ruben]** Creare il progetto Supabase in regione EU (o autorizzare l'assistente a crearlo); applicare la migrazione e controllare gli avvisi di sicurezza. Chiude l'incremento 0.
 3. Incremento 1, in parallelo allo studio dei Moduli 1–2 del corso: VAL-01 e VAL-02 (al tavolo), VAL-03 con papà (due settimane di misura).
 4. **[Ruben]** Durante l'incremento 1, preparare il canale: account Meta Business e verifica dell'attività, numero dedicato non usato su WhatsApp, app su developers.facebook.com con numero di test.
-5. **[Ruben]** Scegliere dove ospitare n8n (tabella sotto) e crearne l'istanza.
-6. Incremento 2, con il Modulo 3 del corso: B-05 n8n, B-06 struttura del repo, B-04 workflow `ingresso-whatsapp`, progettazione dell'assistente bollette.
+5. **[Ruben]** Facoltativo: provare n8n in locale per capire come funziona (`npx n8n`, poi http://localhost:5678).
+6. Incremento 2, con il Modulo 3 del corso: B-05 progetto Next.js su Vercel, B-06 struttura del repo, B-04 route `/api/whatsapp`, progettazione dell'assistente bollette.
 7. Incremento 3: flusso della bolletta da foto, conferma, archivio, tetto giornaliero, test su 10 bollette.
 8. Chiusura dell'incremento 3: demo a papà e voce nel diario.
 
-**Dove ospitare n8n** (prezzi indicativi, da verificare al momento dell'acquisto)
-
-| Opzione | Costo | Pro | Contro |
-|---|---|---|---|
-| VPS propria (es. Hetzner) con Docker | circa 5 €/mese + dominio | Economica, nessun limite di esecuzioni, buona per il portfolio | Aggiornamenti e backup a carico nostro |
-| n8n Cloud (piano Starter) | circa 20-25 €/mese | Zero manutenzione, HTTPS pronto | Limite di esecuzioni mensili, costa di più |
-
-Consigliata: VPS con Docker. Il file `docker-compose` lo prepara l'assistente; a Ruben resta creare il server,
-puntare un sottodominio (es. `n8n.tuodominio.it`) e lanciare un comando.
-
-> Le chiavi e i segreti non vanno mai in questo file né nel repository (pubblico): solo nelle credenziali di n8n e nelle variabili d'ambiente di Vercel e Supabase.
+> Le chiavi e i segreti non vanno mai in questo file né nel repository (pubblico): solo nelle variabili d'ambiente di Vercel e Supabase.
 
 ## 11. Decisioni prese
 
@@ -203,7 +203,8 @@ puntare un sottodominio (es. `n8n.tuodominio.it`) e lanciare un comando.
 | 29/11/2026 | n8n e Make valutati come alternative all'orchestrazione in codice con uno spike; web app e Supabase restano (superata il 29/11: scelto n8n, riga sotto) |
 | 29/11/2026 | Due definizioni di fatto: storie utente e task abilitanti |
 | 29/11/2026 | Repository pubblico: nessun dato reale o segreto nel repo |
-| 29/11/2026 | Agente su n8n invece che in codice; regole in Supabase, prompt e contratti nel repo, per passare al codice senza rifare |
+| 29/11/2026 | Agente su n8n invece che in codice (superata lo stesso giorno, riga sotto) |
+| 29/11/2026 | Agente in codice nostro su piani gratuiti (Vercel Hobby + Supabase Free); n8n solo come esperimento in locale; regole in SQL, prompt e contratti nel repo |
 | 29/11/2026 | Per ora uso solo familiare, nessuna commercializzazione |
 
 ## 12. Domande aperte

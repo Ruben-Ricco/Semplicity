@@ -48,3 +48,25 @@ Passare al codice vorrà dire riscrivere solo l'orchestrazione, riusando schema,
 
 **Prossimo passo**
 Scegliere dove ospitare n8n (n8n Cloud o VPS con Docker) e accenderlo.
+
+---
+
+## Decisione — codice nostro su piani gratuiti, n8n solo per imparare (29 novembre 2026)
+
+**Cosa abbiamo deciso**
+Poche ore dopo aver scelto n8n, Ruben ha preferito un'alternativa gratuita costruita da noi.
+L'agente diventa una route di un progetto Next.js su Vercel Hobby, con Supabase Free come archivio.
+n8n resta un esperimento in locale per capire come funziona, fuori dal percorso critico.
+
+**Perché**
+- Costo zero per l'orchestrazione: n8n ospitato costerebbe da circa 5 a 25 € al mese.
+- Un solo progetto per agente e web app: meno pezzi da tenere in piedi.
+- Il lavoro fatto per n8n non va perso: regole in SQL, prompt in `prompts/` e contratti in `contracts/` servono identici al codice.
+
+**Cosa abbiamo imparato (per il metodo)**
+Separare le regole dall'orchestratore ha reso il cambio quasi gratuito: sono cambiati solo lo schema
+dell'architettura e due voci del backlog. È la stessa separazione che ci permetterà di passare
+a piani a pagamento o a più clienti.
+
+**Limiti da tenere d'occhio**
+Vercel Hobby è solo per uso non commerciale: se il prodotto si vende, si passa a Vercel Pro.
