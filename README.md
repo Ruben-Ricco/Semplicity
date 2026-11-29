@@ -3,7 +3,6 @@
 Organizzatore di documenti, bollette e archivio di lavoro per facilitare la gestione quotidiana alle persone.
 
 Il primo utente è un titolare di impresa edile che gestisce tutto su carta: manda foto, vocali e messaggi su WhatsApp; l'assistente capisce, chiede conferma, archivia, mette le scadenze nel calendario e ogni mattina manda un riepilogo.
-l'assistente capisce, chiede conferma, archivia, mette le scadenze nel calendario e ogni mattina manda un riepilogo.
 
 - **Contesto completo, principi e roadmap**: [CONTEXT.md](CONTEXT.md)
 - **Diario delle fasi** (metodo e decisioni): [docs/diario.md](docs/diario.md)
