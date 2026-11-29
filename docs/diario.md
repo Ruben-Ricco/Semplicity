@@ -22,3 +22,25 @@ Serve a ricavare un metodo riutilizzabile per digitalizzare piccole imprese con 
 
 **Prossimo passo**
 - Sprint 0: repository, board, Supabase, Vercel, numero WhatsApp di prova.
+
+---
+
+## Sprint 0 — B-03 Database e storage (29 novembre 2026)
+
+**Refinement della storia**
+- B-03 è un task abilitante, non una storia utente: il "voglio database e storage pronti" descrive un'implementazione, non un bisogno di papà. Per questo resta etichettato `task`.
+- "Tabelle base" era ambiguo. Criteri di accettazione precisati: solo tenant, membri, numeri WhatsApp, contatti autorizzati, registro messaggi e bucket media; tutte con `tenant_id` e RLS. Le tabelle di dominio (bollette) restano a C-03, per non anticipare lavoro dello Sprint 1.
+- La definizione di fatto ("funziona sul telefono di papà") non si applica ai task abilitanti. Per questi vale: verificato con test automatici e documentato.
+
+**Cosa abbiamo fatto**
+- Migrazione `supabase/migrations/20261129120000_base_multicliente.sql`.
+- Test di isolamento tra tenant su Postgres locale: 15 verifiche superate; controllato anche che il test fallisca se manca la RLS.
+- Documentato il modello in `docs/modello-dati.md`.
+
+**Decisioni e perché**
+- Il server scrive, i client leggono: un errore nella web app non può alterare i messaggi.
+- Mittenti non autorizzati registrati ma non elaborati: nessun costo AI per estranei.
+- `wa_message_id` unico: il webhook regge le ripetizioni di Meta.
+
+**Prossimo passo**
+- Creare il progetto Supabase in regione EU e applicare la migrazione; poi B-04 (webhook WhatsApp di prova).
