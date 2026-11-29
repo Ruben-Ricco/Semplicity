@@ -79,3 +79,32 @@ di n8n Cloud solo quando Supabase e il numero WhatsApp di test sono pronti. La s
 
 **Attenzione**
 - La cartella Drive non va mai condivisa con link pubblico: contiene bollette e documenti personali.
+
+---
+
+## Primo test riuscito — bollo auto da Telegram all'archivio (29 novembre 2026)
+
+**Cosa funziona**
+Su n8n Cloud: workflow "Telegram → Archivio documenti" (v0.2) e agente "Assistente documenti e bollette" (v0.1).
+Percorso provato: foto del bollo auto inviata al bot Telegram → salvata su Google Drive (account dedicato) →
+OCR con Google Docs → PDF → agente (Sonnet 5.5) → nuova riga nel Google Sheet "Archivio documenti" con il link al PDF.
+
+**Scelte di prudenza già attive**
+- Budget dell'agente: 15 $/mese, come previsto dal principio dei limiti imposti dal sistema.
+- Ricerca web spenta: l'agente lavora solo sui documenti.
+- Strumenti Sheets con filtro: l'agente legge e scrive solo il necessario.
+
+**Problemi trovati e risolti**
+- Ricerca delle cartelle Drive che si fermava se la cartella non esisteva → attivato "Always Output Data".
+- Credenziale Drive bloccata → consentito HTTP verso www.googleapis.com.
+- L'importo 38.06 diventava 38.06.00 → colonne del foglio impostate come testo.
+
+**Cosa resta aperto**
+- La foto originale finisce nella radice di Drive invece che nella cartella del mese.
+- La didascalia "pagata" non è ancora gestita dal prompt.
+- Da valutare: mandare l'immagine direttamente a Claude invece di passare dall'OCR.
+- Le note vocali non sono ancora gestite (previste più avanti).
+
+**Lezione per il metodo**
+Le prime cose che si rompono non sono l'AI ma i collegamenti: permessi, cartelle mancanti, formati dei numeri.
+Conviene provare subito un percorso completo, anche grezzo, prima di rifinire i singoli pezzi.
