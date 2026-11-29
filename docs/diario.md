@@ -44,3 +44,17 @@ Serve a ricavare un metodo riutilizzabile per digitalizzare piccole imprese con 
 
 **Prossimo passo**
 - Creare il progetto Supabase in regione EU e applicare la migrazione; poi B-04 (webhook WhatsApp di prova).
+
+---
+
+## Metodo — Incrementi a obiettivo e progetto al passo del corso (29 novembre 2026)
+
+**Cosa abbiamo deciso**
+- Niente sprint settimanali: incrementi che si chiudono quando l'obiettivo è provabile, con al massimo 2 issue in corso. Restano backlog, priorità, refinement, revisione e retrospettiva.
+- Il progetto avanza al passo del corso Full Stack AI Business Transformation Specialist: prima strategia e analisi (incremento 1, Moduli 1–2), poi il canale WhatsApp (incremento 2, Modulo 3).
+- Ogni sottocapitolo del corso chiude con un riquadro "Applicalo al tuo progetto" che diventa una o più issue qui. Le prime: VAL-01, VAL-02, VAL-03.
+- n8n e Make saranno provati con uno spike come alternative all'orchestrazione in codice.
+
+**Perché**
+- Il contesto aveva il TO-BE ma non un AS-IS misurato: si era partiti dalla soluzione. Senza baseline non potremo dimostrare che Semplicity serve.
+- Le settimane non sono l'unità giusta per un progetto portato avanti insieme allo studio: conta chiudere obiettivi provabili.
