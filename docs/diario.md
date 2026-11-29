@@ -22,3 +22,29 @@ Serve a ricavare un metodo riutilizzabile per digitalizzare piccole imprese con 
 
 **Prossimo passo**
 - Sprint 0: repository, board, Supabase, Vercel, numero WhatsApp di prova.
+
+---
+
+## Decisione — n8n al posto del codice per l'agente (29 novembre 2026)
+
+**Cosa abbiamo deciso**
+L'agente WhatsApp si costruisce su n8n invece che in codice. Supabase resta l'archivio; il codice serve solo per la web app.
+Per ora lo usa solo papà, senza commercializzazione.
+
+**Perché**
+- Si arriva prima a qualcosa che papà può provare: i flussi si disegnano e si correggono a vista.
+- Per un solo utente, la flessibilità di n8n vale più della scalabilità del codice.
+- Come portfolio mostra un metodo replicabile anche da chi non programma.
+
+**Il rischio e come lo evitiamo**
+Il rischio è legarsi a n8n e dover rifare tutto se il progetto cresce. Per questo n8n fa solo da "regista":
+- le regole (limiti, salvataggi, ricerche) sono funzioni SQL in Supabase, chiamate via RPC;
+- i prompt sono file versionati in `prompts/`;
+- gli strumenti dell'agente hanno un contratto in `contracts/` (JSON Schema);
+- i workflow sono esportati in `n8n/workflows/` a ogni modifica;
+- ogni tabella ha già `tenant_id` con RLS.
+
+Passare al codice vorrà dire riscrivere solo l'orchestrazione, riusando schema, funzioni, prompt e contratti.
+
+**Prossimo passo**
+Scegliere dove ospitare n8n (n8n Cloud o VPS con Docker) e accenderlo.
