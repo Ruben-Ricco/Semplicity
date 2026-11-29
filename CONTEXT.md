@@ -71,6 +71,7 @@ fuori da n8n, versionato nel repo, così un domani si sostituisce n8n con codice
 | Prompt dell'AI | `prompts/*.md` nel repo, con versione | Si cambiano senza toccare i workflow |
 | Strumenti dell'agente (nome, input, output) | `contracts/*.json` (JSON Schema) | Stesso contratto per n8n e per il codice |
 | Workflow n8n | `n8n/workflows/*.json` esportati a ogni modifica | Storia delle versioni e ripristino |
+| Dati dei documenti (fase di prova) | Google Sheet "Archivio documenti", tab `Documenti`, colonne ID, DataCaricamento, Tipo, Fornitore, NumeroDocumento, DataEmissione, Scadenza, Importo, Stato, DataPagamento, Note, RiferimentoFile, Riassunto | Gratis e leggibile da papà; le stesse colonne diventeranno la tabella `documenti` su Supabase. Regole: ID univoco, date AAAA-MM-GG, importo solo numero, Stato solo Da pagare / Pagato / Informativo |
 | File (foto, PDF) | Google Drive di un account Google dedicato al progetto; in Supabase solo il riferimento (`archivio`, `file_id`, `mime`) | Gratis oggi; cambiando archivio si aggiorna solo il riferimento |
 | Canale di messaggistica | Un sotto-workflow "ingresso" per canale (Telegram per le prove, WhatsApp per papà) che produce lo stesso messaggio normalizzato | Il resto dei flussi non sa da quale canale arriva il messaggio |
 | Segreti | Credenziali n8n e variabili Vercel/Supabase | Mai nel repo (pubblico) |
@@ -210,6 +211,7 @@ I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale 
 | 29/11/2026 | Per ora uso solo familiare, nessuna commercializzazione |
 | 29/11/2026 | File (foto, PDF) su Google Drive di un account Google dedicato, perché gratis; dati strutturati su Supabase |
 | 29/11/2026 | Bot Telegram come canale di prova prima di WhatsApp |
+| 29/11/2026 | In fase di prova i dati dei documenti stanno in un Google Sheet; si passa a Supabase quando servono limiti, più utenti o la web app |
 | 29/11/2026 | n8n confermato (valutata e scartata un'orchestrazione tutta in codice); costo zero: locale con tunnel, poi prova Cloud di 14 giorni |
 
 ## 12. Domande aperte
