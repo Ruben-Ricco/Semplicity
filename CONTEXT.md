@@ -36,10 +36,10 @@ L'agente WhatsApp gira su **n8n** (automazioni visuali); archivio e regole stann
 codice solo dove serve (web app).
 
 ```
-Papà (WhatsApp: testo, vocali, foto)
+Papà (WhatsApp: testo, vocali, foto)      [in prova: bot Telegram]
         │
         ▼
-WhatsApp Business Cloud API (Meta)
+WhatsApp Business Cloud API (Meta)  /  Telegram Bot API (solo prove)
         │  webhook
         ▼
 n8n  — solo orchestrazione: riceve, smista, chiama, risponde
@@ -48,7 +48,7 @@ n8n  — solo orchestrazione: riceve, smista, chiama, risponde
   └─► Supabase RPC (funzioni SQL): controllo limiti, salva bolletta, cerca, ...
                 │
                 ▼
-     Supabase (database con tenant_id + RLS, storage foto)
+     Supabase (dati strutturati, tenant_id + RLS)   Google Drive (file: foto e PDF)
         │                         │
         ▼                         ▼
 Google Calendar ──► iPhone    Web app PWA su Vercel (Next.js)
@@ -71,11 +71,13 @@ fuori da n8n, versionato nel repo, così un domani si sostituisce n8n con codice
 | Prompt dell'AI | `prompts/*.md` nel repo, con versione | Si cambiano senza toccare i workflow |
 | Strumenti dell'agente (nome, input, output) | `contracts/*.json` (JSON Schema) | Stesso contratto per n8n e per il codice |
 | Workflow n8n | `n8n/workflows/*.json` esportati a ogni modifica | Storia delle versioni e ripristino |
+| File (foto, PDF) | Google Drive di un account Google dedicato al progetto; in Supabase solo il riferimento (`archivio`, `file_id`, `mime`) | Gratis oggi; cambiando archivio si aggiorna solo il riferimento |
+| Canale di messaggistica | Un sotto-workflow "ingresso" per canale (Telegram per le prove, WhatsApp per papà) che produce lo stesso messaggio normalizzato | Il resto dei flussi non sa da quale canale arriva il messaggio |
 | Segreti | Credenziali n8n e variabili Vercel/Supabase | Mai nel repo (pubblico) |
 
 Divieti nei workflow: niente nodi "Code" con logica di business (solo piccole trasformazioni di formato),
 niente query SQL scritte dentro n8n (solo chiamate RPC), niente prompt scritti dentro i nodi.
-Un workflow per flusso: `ingresso-whatsapp`, `bolletta-da-foto`, `conferma`, `riepilogo-mattutino`.
+Un workflow per flusso: `ingresso-telegram` (prove), `ingresso-whatsapp`, `bolletta-da-foto`, `conferma`, `riepilogo-mattutino`.
 
 ## 5. Sezioni del prodotto (scaletta completa)
 
@@ -153,11 +155,12 @@ Foto illeggibile → chiede di rifarla; al massimo 2 tentativi.
 | VAL-02 | 1 | Come Ruben voglio una metrica di guardia per ogni funzione AI | Ogni funzione ha schema, automazione o affiancamento, metrica di guardia |
 | VAL-03 | 1 | Come Ruben voglio misurare la situazione di partenza di papà | Baseline misurata (scadenze perse in 12 mesi, minuti per ritrovare 5 documenti, ore settimanali sulle carte) e 3–5 KPI con partenza, obiettivo, fonte, frequenza |
 | B-05 | 2 | Come Ruben voglio n8n acceso e raggiungibile in HTTPS a costo zero | n8n in locale con tunnel (o prova Cloud), credenziali impostate, export dei workflow nel repo |
+| B-07 | 2 | Come Ruben voglio provare i flussi con un bot Telegram prima di WhatsApp | Il bot di prova riceve una foto, la salva su Drive e risponde con il riferimento salvato in Supabase |
 | B-06 | 2 | Come Ruben voglio la struttura del repo per restare pronti al codice | Cartelle prompts/, contracts/, n8n/ con README e regole della sezione 4b |
 | B-04 | 2 | Come Ruben voglio ricevere i messaggi WhatsApp di prova | Workflow n8n `ingresso-whatsapp` risponde "ricevuto" al numero di test |
 | C-01 | 3 | Come papà voglio mandare la foto di una bolletta e sapere cosa è stato letto | Risposta con fornitore, importo, scadenza in meno di 30 secondi |
 | C-02 | 3 | Come papà voglio confermare o correggere con un tocco | Pulsanti Sì / Cambia; la correzione aggiorna i dati |
-| C-03 | 3 | Come papà voglio che la bolletta resti in archivio con la foto | Riga nella tabella bollette e immagine nello storage |
+| C-03 | 3 | Come papà voglio che la bolletta resti in archivio con la foto | Riga nella tabella bollette e foto su Google Drive, collegate dal riferimento |
 | C-04 | 3 | Come Ruben voglio un tetto giornaliero di messaggi elaborati | Oltre il tetto l'assistente risponde con il messaggio di blocco |
 | C-05 | 3 | Come Ruben voglio testare la lettura su 10 bollette vere | Almeno 9 su 10 con importo e scadenza corretti |
 
@@ -181,7 +184,7 @@ Le voci con **[Ruben]** richiedono le tue mani; le altre le fa l'assistente.
 | Fase | Dove | Costo | Note |
 |---|---|---|---|
 | Ora: imparare e sviluppare | n8n in locale (`npx n8n` o Docker) + tunnel gratuito (es. Cloudflare Tunnel) per ricevere il webhook di Meta | 0 € | Funziona solo col computer acceso: va bene per sviluppo e prove |
-| Prove con papà | Prova gratuita di n8n Cloud (14 giorni), attivata solo quando Supabase e il numero WhatsApp di test sono pronti | 0 € | Non sprecare i 14 giorni prima |
+| Prove | Prova gratuita di n8n Cloud (14 giorni), attivata il 29/11 | 0 € | Scade a metà dicembre: entro allora va scelta la soluzione definitiva |
 | Uso quotidiano | Da decidere alla fine della prova: VPS con Docker (circa 5 €/mese) o n8n Cloud (circa 20-25 €/mese) | da valutare | Prezzi indicativi, da verificare |
 
 I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale a Cloud o VPS senza rifarli.
@@ -205,6 +208,8 @@ I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale 
 | 29/11/2026 | Repository pubblico: nessun dato reale o segreto nel repo |
 | 29/11/2026 | Agente su n8n invece che in codice; regole in Supabase, prompt e contratti nel repo, per passare al codice senza rifare |
 | 29/11/2026 | Per ora uso solo familiare, nessuna commercializzazione |
+| 29/11/2026 | File (foto, PDF) su Google Drive di un account Google dedicato, perché gratis; dati strutturati su Supabase |
+| 29/11/2026 | Bot Telegram come canale di prova prima di WhatsApp |
 | 29/11/2026 | n8n confermato (valutata e scartata un'orchestrazione tutta in codice); costo zero: locale con tunnel, poi prova Cloud di 14 giorni |
 
 ## 12. Domande aperte

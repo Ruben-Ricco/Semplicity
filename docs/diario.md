@@ -58,3 +58,24 @@ vuole capire come funziona e la separazione della sezione 4b lascia comunque ape
 Per spendere zero: n8n in locale con un tunnel gratuito durante lo sviluppo, poi la prova di 14 giorni
 di n8n Cloud solo quando Supabase e il numero WhatsApp di test sono pronti. La soluzione definitiva
 (VPS o Cloud) si decide alla fine della prova.
+
+---
+
+## Decisione — file su Google Drive, prove su Telegram (29 novembre 2026)
+
+**Cosa abbiamo deciso**
+- Foto e documenti vanno su Google Drive, in un account Google dedicato al progetto (non quello personale).
+  Su Supabase restano i dati strutturati e solo il riferimento al file.
+- I flussi si provano prima con un bot Telegram: è gratis, immediato e non richiede la verifica di Meta.
+- La prova di 14 giorni di n8n Cloud è attiva.
+
+**Perché**
+- Drive è gratis (15 GB) e papà può aprire i file anche da lì; Supabase Storage gratuito ha meno spazio.
+- Telegram permette di costruire e provare i flussi mentre la parte WhatsApp richiede account e verifiche.
+
+**Come restiamo pronti a cambiare**
+- In Supabase ogni file ha `archivio` (es. `gdrive`), `file_id` e `mime`: per passare a un altro archivio si cambia solo dove si scrive e si aggiorna il riferimento.
+- Ogni canale ha il suo sotto-workflow di ingresso che produce lo stesso messaggio normalizzato: aggiungere WhatsApp non tocca i flussi delle bollette.
+
+**Attenzione**
+- La cartella Drive non va mai condivisa con link pubblico: contiene bollette e documenti personali.
