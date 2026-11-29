@@ -70,3 +70,13 @@ a piani a pagamento o a più clienti.
 
 **Limiti da tenere d'occhio**
 Vercel Hobby è solo per uso non commerciale: se il prodotto si vende, si passa a Vercel Pro.
+
+---
+
+## Conferma — n8n all'inizio, a costo zero (29 novembre 2026)
+
+Valutata anche un'orchestrazione tutta in codice su piani gratuiti, Ruben ha confermato n8n per iniziare:
+vuole capire come funziona e la separazione della sezione 4b lascia comunque aperto il passaggio al codice.
+Per spendere zero: n8n in locale con un tunnel gratuito durante lo sviluppo, poi la prova di 14 giorni
+di n8n Cloud solo quando Supabase e il numero WhatsApp di test sono pronti. La soluzione definitiva
+(VPS o Cloud) si decide alla fine della prova.
