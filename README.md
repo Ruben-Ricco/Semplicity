@@ -1,2 +1,17 @@
 # Semplicity
-Organizzatore di documenti, bollette e archivio di lavoro per facilitare la gestione quotidiana alle persone
+
+Assistente personale su WhatsApp per chi gestisce casa e piccola impresa su carta.
+Il primo utente è un titolare di impresa edile: manda foto, vocali e messaggi su WhatsApp;
+l'assistente capisce, chiede conferma, archivia, mette le scadenze nel calendario e ogni mattina manda un riepilogo.
+
+- **Contesto completo, principi e roadmap**: [CONTEXT.md](CONTEXT.md)
+- **Diario delle fasi** (metodo e decisioni): [docs/diario.md](docs/diario.md)
+- **Backlog**: Issues e board GitHub Projects, uno sprint per Milestone
+
+## Stack
+
+Next.js · Supabase (database, storage, auth, RLS) · WhatsApp Business Cloud API · Claude API · Google Calendar API · Vercel
+
+## Stato
+
+Sprint 0 — Fondamenta.
