@@ -1,20 +1,20 @@
 ---
 name: Epica
-about: Issue madre che raggruppa più user story come sub-issues
-title: "[Epic] "
+about: Issue madre che raggruppa più storie come sub-issues
+title: "[Epica] "
 labels: epic
 ---
 
-As a [ruolo]
-I need [il grande obiettivo]
-So that [il beneficio]
+Come utente
+Voglio [il grande obiettivo]
+Così che [il beneficio]
 
-### Details and Assumptions
-* [perimetro, ordine, cosa resta fuori]
+### Dettagli e ipotesi
+* [perimetro, cosa resta fuori]
 
-### Acceptance Criteria
+### Criteri di accettazione
 ```
-Given [contesto]
-When [tutte le sub-issues sono chiuse]
-Then [risultato osservabile]
+Dato [contesto]
+Quando [tutte le storie collegate sono chiuse]
+Allora [risultato osservabile]
 ```

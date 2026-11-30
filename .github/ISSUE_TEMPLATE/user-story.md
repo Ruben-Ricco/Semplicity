@@ -1,20 +1,20 @@
 ---
-name: User story
-about: Una funzione vista da chi la usa (formato As a / I need / So that)
+name: Storia utente
+about: Una funzione vista da chi la usa
 title: ""
 labels: story
 ---
 
-As a [ruolo: papà, titolare dell'impresa edile e poco pratico con la tecnologia / Ruben, amministratore del sistema]
-I need [la funzione]
-So that [il beneficio]
+Come utente
+Voglio [la funzione]
+Così che [il beneficio]
 
-### Details and Assumptions
+### Dettagli e ipotesi
 * [cosa sappiamo, vincoli, dipendenze]
 
-### Acceptance Criteria
+### Criteri di accettazione
 ```
-Given [contesto]
-When [azione]
-Then [risultato osservabile]
+Dato [contesto]
+Quando [azione]
+Allora [risultato osservabile]
 ```
