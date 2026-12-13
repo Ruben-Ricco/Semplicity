@@ -2,7 +2,7 @@
 
 > File di contesto unico: cosa stiamo costruendo, perché, con quali regole e in che ordine.
 > Va messo nella radice del repository e aggiornato alla chiusura di ogni incremento.
-> Ultimo aggiornamento: 29 novembre 2026 (agente su n8n).
+> Ultimo aggiornamento: 13 dicembre 2026 (sprint review dello Sprint 1).
 
 ---
 
@@ -22,10 +22,10 @@ Una web app installata sulla Home (PWA) mostra l'archivio in schede grandi.
 
 1. **Semplicità per papà**: lui usa solo WhatsApp e, se vuole, le schede in sola lettura. Niente da imparare.
 2. **Mai salvare in silenzio**: ogni dato letto dall'AI viene confermato da papà con un tocco (Sì / Cambia).
-3. **Una cosa alla volta**: lavoro a incrementi a obiettivo (backlog, priorità, refinement, revisione, retrospettiva), senza scadenze settimanali. Ogni incremento si chiude quando c'è qualcosa di provabile; al massimo 2 issue in corso insieme.
-4. **Limiti imposti dal sistema**: ogni piano ha un tetto mensile e giornaliero; raggiunto il tetto l'assistente si blocca e si sblocca solo col pagamento successivo. Niente consumo a sorpresa, non ci si fida del comportamento dell'utente. Vale anche per papà.
+3. **Una cosa alla volta**: lavoro in sprint Scrum (backlog, priorità, refinement, review, retrospettiva). Ogni sprint si chiude quando c'è qualcosa di provabile sul bot.
+4. **Limiti imposti dal sistema**: ogni piano ha un tetto di **spesa mensile in euro**; all'80% l'assistente avvisa utente e amministratore, raggiunto il tetto smette di usare l'AI e lo dice con parole semplici (mai bloccarsi in silenzio). Niente consumo a sorpresa, non ci si fida del comportamento dell'utente. Vale anche per papà.
 5. **Multi-cliente da subito**: ogni dato ha un `tenant_id` con Row Level Security; un numero WhatsApp per cliente. Oggi c'è un solo cliente (papà), ma la struttura è già pronta per i colleghi.
-6. **AI solo dove serve**: Haiku per messaggi semplici, Sonnet per foto e casi difficili; il riepilogo mattutino è generato da codice, senza AI.
+6. **AI solo dove serve**: l'AI legge i documenti e capisce le frasi libere; tutto il resto è logica fissa. Le decisioni frequenti e a scelta chiusa (conferma, pagata sì/no, annulla) si fanno con **pulsanti gestiti senza AI**, ma il testo libero resta sempre accettato come alternativa e va all'agente. Il riepilogo mattutino è generato da codice, senza AI.
 7. **Tutto documentato**: è anche un progetto portfolio. Ogni scelta va spiegata nel diario delle fasi, per ricavarne un metodo riutilizzabile per digitalizzare altre imprese.
 8. **Studio e pratica insieme**: il progetto applica il corso Full Stack AI Business Transformation Specialist e il metodo Product Owner. Avanza al passo del corso: strategia e analisi durante i Moduli 1–2, costruzione dal Modulo 3. Sicurezza, limiti di costo e registri minimi si costruiscono subito e si rafforzano più avanti.
 9. **n8n oggi, codice domani**: l'agente gira su n8n per arrivare prima a qualcosa di provabile, ma è costruito per passare a codice senza rifare nulla (sezione 4b). Per ora lo usa solo papà, nessuna commercializzazione.
@@ -71,7 +71,7 @@ fuori da n8n, versionato nel repo, così un domani si sostituisce n8n con codice
 | Prompt dell'AI | `prompts/*.md` nel repo, con versione | Si cambiano senza toccare i workflow |
 | Strumenti dell'agente (nome, input, output) | `contracts/*.json` (JSON Schema) | Stesso contratto per n8n e per il codice |
 | Workflow n8n | `n8n/workflows/*.json` esportati a ogni modifica | Storia delle versioni e ripristino |
-| Dati dei documenti (fase di prova) | Google Sheet "Archivio documenti", tab `Documenti`, colonne ID, DataCaricamento, Tipo, Fornitore, NumeroDocumento, DataEmissione, Scadenza, Importo, Stato, DataPagamento, Note, RiferimentoFile, Riassunto | Gratis e leggibile da papà; le stesse colonne diventeranno la tabella `documenti` su Supabase. Regole: ID univoco, date AAAA-MM-GG, importo solo numero, Stato solo Da pagare / Pagato / Informativo |
+| Dati dei documenti (fase di prova) | Google Sheet "Archivio documenti", tab `Documenti`, colonne ID, DataCaricamento, Tipo, Fornitore, NumeroDocumento, DataEmissione, Scadenza, Importo, Stato, DataPagamento, Note, RiferimentoFile, Riassunto, Confermato | Gratis e leggibile da papà; le stesse colonne diventeranno la tabella `documenti` su Supabase. Regole: ID univoco, date AAAA-MM-GG, importo solo numero, Stato solo Da pagare / Pagato / Informativo, Confermato solo No / Sì |
 | File (foto, PDF) | Google Drive di un account Google dedicato al progetto; in Supabase solo il riferimento (`archivio`, `file_id`, `mime`) | Gratis oggi; cambiando archivio si aggiorna solo il riferimento |
 | Canale di messaggistica | Un sotto-workflow "ingresso" per canale (Telegram per le prove, WhatsApp per papà) che produce lo stesso messaggio normalizzato | Il resto dei flussi non sa da quale canale arriva il messaggio |
 | Segreti | Credenziali n8n e variabili Vercel/Supabase | Mai nel repo (pubblico) |
@@ -117,78 +117,68 @@ Foto illeggibile → chiede di rifarla; al massimo 2 tentativi.
 
 **Limite raggiunto**: il messaggio viene salvato ma non elaborato → risposta unica di blocco → avviso a Ruben.
 
-## 7. Come lavoriamo (incrementi su GitHub)
+## 7. Come lavoriamo (Scrum su GitHub)
 
-- **Issue** = storia utente o task. Le Issue grandi sono **Epic** con sotto-issue.
-- **Milestone** = incremento con un obiettivo provabile; la data è indicativa, non vincolante.
-- **Board GitHub Projects**: Backlog → Da fare → In corso → In revisione → Fatto. Limite: al massimo 2 issue In corso.
-- **Etichette**: `epic:base`, `epic:valore`, `epic:casa`, `epic:lavoro`, `story`, `task`, `spike`, `bug`.
-- **Pull request** collegata alla sua Issue per ogni modifica al codice.
-- **Refinement** prima di iniziare ogni incremento: criteri di accettazione chiari, duplicati eliminati, storie troppo grandi divise.
-- **Definizione di fatto**
-  - Storia utente: funziona sul telefono di papà, è testata, è scritta nel diario delle fasi.
-  - Task abilitante: test automatici superati e documentazione aggiornata.
-  - Spike: confronto scritto nel diario con la decisione e il motivo.
-- **Rito di chiusura dell'incremento**: demo a papà (o revisione, se tecnico), nota nel diario (cosa è andato, cosa no, cosa cambia), aggiornamento di questo file, refinement del prossimo incremento.
+- **Sprint** con un obiettivo provabile, scelti da Ruben (product owner); una cosa alla volta.
+- **Issue** = storia utente, scritta in italiano: "Come [ruolo] / Voglio / Così che", "Dettagli e ipotesi", "Criteri di accettazione" in forma Dato / Quando / Allora. Il ruolo è chi usa davvero la funzione (utente, amministratore…), mai il nome di una persona.
+- **Epica** = issue madre con label `epic` e storie collegate come sub-issue. Si dettagliano solo le storie vicine: prima si chiude un'epica, poi si scrive la prossima.
+- **Board GitHub Projects**: New issues → Icebox → Backlog → Sprint Backlog → In progress → Review/QA → Done.
+- **Definizione di fatto (storia)**: tutti i criteri di accettazione verificati con un test reale sul bot; workflow e agente pubblicati.
+- **Chiusura dello sprint**: sprint review (si guarda l'incremento e si aggiorna il backlog), voce nel diario, aggiornamento di questo file, scelta dello sprint successivo.
+- I passi in n8n li fa Ruben per imparare; quando si va troppo lenti decide lui, caso per caso, se farli fare all'assistente.
 
-## 8. Roadmap degli incrementi (allineata al corso)
+## 8. Stato attuale (13 dicembre 2026)
 
-| Incremento | Moduli del corso | Obiettivo | Si prova così |
-|---|---|---|---|
-| 0 Fondamenta | — | Repo, board, database con isolamento tra clienti | Test di isolamento superati, migrazione applicata su Supabase EU |
-| 1 Valore e analisi | 1–2 | Perché e come: tecnologie per flusso, metriche di guardia, baseline e KPI, AS-IS e TO-BE con papà | Baseline misurata e KPI concordati con papà |
-| 2 Canale | 3 | n8n acceso, webhook WhatsApp di prova, progettazione dell'assistente bollette | Il numero di test risponde "ricevuto" tramite n8n |
-| 3 Bolletta da foto | 4–7 | Lettura, conferma, archivio, tetto giornaliero | Papà fotografa una bolletta e la ritrova in archivio |
-| 4 Scadenze | 4–7 | Promemoria e riepilogo delle 7:00 | Arrivano promemoria e riepilogo |
-| 5 Documenti di casa | 6–7 | Archivio e ricerca dei documenti | "Trovami il libretto della caldaia" restituisce il documento |
-| 6 Schede nella web app | 7 | PWA in sola lettura | Papà apre l'icona sulla Home e vede bollette e documenti |
-| 7 Vocali e domande | 6–7 | Vocali e domande sull'archivio | Un vocale diventa un promemoria confermato |
-| poi | 8–10 | Misura dei costi e dell'accuratezza, sicurezza, prova estesa, Epic Lavoro, multi-cliente e pagamenti | — |
+**In funzione** (bot Telegram di prova, n8n Cloud):
+- Workflow **"Telegram → Archivio documenti"** v0.7.4: riceve la foto, la legge (OCR), passa il testo all'agente, mostra i pulsanti Sì / Cambia; il Sì è gestito senza AI (segna Confermato, crea il PDF nella cartella del mese su Drive, aggiorna il registro). Controlla mittenti autorizzati, limite d'uso giornaliero, errori dell'agente (messaggio semplice all'utente, avviso all'amministratore).
+- Agente **"Assistente documenti e bollette"** (n8n Agent, Claude Sonnet): estrae i dati, scrive nel foglio, controlla i doppioni, gestisce documenti di anni passati e addebiti automatici, risponde a domande sull'archivio. Budget dell'agente impostato come rete di sicurezza.
+- Impostazioni in data table n8n ("Impostazioni assistente", "Utilizzo AI giornaliero").
 
-## 9. Backlog degli incrementi 0–3
+**Sprint 1 — completato** (epica #34 Archivio documenti di casa):
 
-| ID | Incremento | Storia | Fatto quando |
-|---|---|---|---|
-| B-01 | 0 | Come Ruben voglio un repository con README e diario delle fasi | Repo creato, README con visione e stack |
-| B-02 | 0 | Come Ruben voglio una board con backlog e incrementi | Board con colonne e Milestone |
-| B-03 | 0 | Come Ruben voglio database e storage pronti | Migrazione con tenant e RLS applicata su Supabase EU; test di isolamento superati |
-| VAL-01 | 1 | Come Ruben voglio sapere quale tecnologia usa ogni flusso | Ogni flusso della sezione 6 ha tecnologia (codice, Haiku, Sonnet, agente) e motivo; flussi senza AI dichiarati |
-| VAL-02 | 1 | Come Ruben voglio una metrica di guardia per ogni funzione AI | Ogni funzione ha schema, automazione o affiancamento, metrica di guardia |
-| VAL-03 | 1 | Come Ruben voglio misurare la situazione di partenza di papà | Baseline misurata (scadenze perse in 12 mesi, minuti per ritrovare 5 documenti, ore settimanali sulle carte) e 3–5 KPI con partenza, obiettivo, fonte, frequenza |
-| B-05 | 2 | Come Ruben voglio n8n acceso e raggiungibile in HTTPS a costo zero | n8n in locale con tunnel (o prova Cloud), credenziali impostate, export dei workflow nel repo |
-| B-07 | 2 | Come Ruben voglio provare i flussi con un bot Telegram prima di WhatsApp | Il bot di prova riceve una foto, la salva su Drive e risponde con il riferimento salvato in Supabase |
-| B-06 | 2 | Come Ruben voglio la struttura del repo per restare pronti al codice | Cartelle prompts/, contracts/, n8n/ con README e regole della sezione 4b |
-| B-04 | 2 | Come Ruben voglio ricevere i messaggi WhatsApp di prova | Workflow n8n `ingresso-whatsapp` risponde "ricevuto" al numero di test |
-| C-01 | 3 | Come papà voglio mandare la foto di una bolletta e sapere cosa è stato letto | Risposta con fornitore, importo, scadenza in meno di 30 secondi |
-| C-02 | 3 | Come papà voglio confermare o correggere con un tocco | Pulsanti Sì / Cambia; la correzione aggiorna i dati |
-| C-03 | 3 | Come papà voglio che la bolletta resti in archivio con la foto | Riga nella tabella bollette e foto su Google Drive, collegate dal riferimento |
-| C-04 | 3 | Come Ruben voglio un tetto giornaliero di messaggi elaborati | Oltre il tetto l'assistente risponde con il messaggio di blocco |
-| C-05 | 3 | Come Ruben voglio testare la lettura su 10 bollette vere | Almeno 9 su 10 con importo e scadenza corretti |
+| Storia | Risultato |
+|---|---|
+| #35 Leggere i dati da una foto di bolletta | Fatta |
+| #36 Confermare o correggere i dati letti | Fatta (pulsanti Sì / Cambia) |
+| #37 Archiviare la bolletta confermata: dati e PDF | Fatta |
+| #41 Evitare doppioni | Fatta |
+| #43 Limite giornaliero di messaggi elaborati | Fatta (ramo errori testato il 13/12) |
+| #47 Gestire documenti di anni passati | Fatta (entrata a sprint in corso) |
 
-Gli elementi VAL nascono dai riquadri "Applicalo al tuo progetto" dei sottocapitoli 1.1, 1.2 e 1.3 del corso.
+**Cosa abbiamo imparato nella review**: l'incremento è usabile per le bollette fotografate, ma il vero blocco per l'uso quotidiano è che i documenti arrivano quasi sempre come PDF, e oggi il bot legge solo le foto. La #40 (pagata / non pagata) è fatta solo in parte: il criterio con la didascalia funziona, mancano la domanda sulla data e i pulsanti Sì / No.
+
+## 9. Backlog dell'epica #34 (dopo la review)
+
+| Issue | Storia | Note |
+|---|---|---|
+| #49 | Mandare un documento come file PDF o immagine | Nuova; blocco principale per l'uso reale |
+| #50 | Limite di spesa in euro per l'uso dell'assistente | Nuova; sostituisce il limite a messaggi della #43 |
+| #51 | Pulsanti dei messaggi vecchi senza effetti indesiderati | Nuova; logica fissa senza AI |
+| #40 | Segnare una bolletta come pagata | Fatta in parte; da completare con pulsanti senza AI |
+| #46 | Archiviare il documento nel mese a cui si riferisce | |
+| #38 | Dare al PDF un nome leggibile | |
+| #39 | Ritrovare un documento chiedendolo | |
+| #42 | Collegare la ricevuta di pagamento alla bolletta | |
+| #44 | Chiedere i dati mancanti prima di salvare | |
+| #45 | Avviso immediato mentre il bot lavora | Non prioritaria |
+| #48 | Ricordare i documenti non confermati | |
+
+Prossime epiche candidate, da scrivere quando si chiude la #34: Agenda e promemoria, Canale WhatsApp, Base tecnica, Sezione lavoro.
 
 ## 10. Passi da seguire adesso (in ordine)
 
-Le voci con **[Ruben]** richiedono le tue mani; le altre le fa l'assistente.
+1. **[Ruben]** Scegliere le storie dello Sprint 2 e spostarle in Sprint Backlog.
+2. Refinement delle storie scelte (criteri chiari, dipendenze, prove da fare).
+3. Sviluppo e test sul bot, una storia alla volta.
 
-1. **[Ruben]** Unire la PR del contesto (B-01), poi quella del database (B-03); chiudere la issue di B-02.
-2. **[Ruben]** Creare il progetto Supabase in regione EU (o autorizzare l'assistente a crearlo); applicare la migrazione e controllare gli avvisi di sicurezza. Chiude l'incremento 0.
-3. Incremento 1, in parallelo allo studio dei Moduli 1–2 del corso: VAL-01 e VAL-02 (al tavolo), VAL-03 con papà (due settimane di misura).
-4. **[Ruben]** Durante l'incremento 1, preparare il canale: account Meta Business e verifica dell'attività, numero dedicato non usato su WhatsApp, app su developers.facebook.com con numero di test.
-5. **[Ruben]** Installare n8n in locale (`npx n8n`, poi http://localhost:5678) per imparare; la prova Cloud si attiva solo quando Supabase e WhatsApp di test sono pronti.
-6. Incremento 2, con il Modulo 3 del corso: B-05 n8n, B-06 struttura del repo, B-04 workflow `ingresso-whatsapp`, progettazione dell'assistente bollette.
-7. Incremento 3: flusso della bolletta da foto, conferma, archivio, tetto giornaliero, test su 10 bollette.
-8. Chiusura dell'incremento 3: demo a papà e voce nel diario.
+**Dove gira n8n**
 
-**Dove far girare n8n: costo zero all'inizio**
+| Fase | Dove | Costo |
+|---|---|---|
+| Oggi | n8n Cloud, piano Starter, con crediti AI ricaricati sul gateway di n8n | abbonamento mensile + consumo AI |
+| Prossimo passo deciso | Chiave API Anthropic propria sull'agente, al posto dei crediti del gateway | solo consumo AI |
 
-| Fase | Dove | Costo | Note |
-|---|---|---|---|
-| Ora: imparare e sviluppare | n8n in locale (`npx n8n` o Docker) + tunnel gratuito (es. Cloudflare Tunnel) per ricevere il webhook di Meta | 0 € | Funziona solo col computer acceso: va bene per sviluppo e prove |
-| Prove | Prova gratuita di n8n Cloud (14 giorni), attivata il 29/11 | 0 € | Scade a metà dicembre: entro allora va scelta la soluzione definitiva |
-| Uso quotidiano | Da decidere alla fine della prova: VPS con Docker (circa 5 €/mese) o n8n Cloud (circa 20-25 €/mese) | da valutare | Prezzi indicativi, da verificare |
-
-I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale a Cloud o VPS senza rifarli.
+I workflow si esportano in `n8n/workflows/`, così si spostano tra ambienti senza rifarli.
 
 > Le chiavi e i segreti non vanno mai in questo file né nel repository (pubblico): solo nelle credenziali di n8n e nelle variabili d'ambiente di Vercel e Supabase.
 
@@ -197,22 +187,22 @@ I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale 
 | Data | Decisione |
 |---|---|
 | 29/11/2026 | Una sola web app installabile (PWA), niente app nativa |
-| 29/11/2026 | Limiti preimpostati per piano, blocco fino al pagamento successivo, più tetto giornaliero |
 | 29/11/2026 | Un numero WhatsApp per cliente; multi-cliente predisposto (tenant + RLS) |
-| 29/11/2026 | Haiku per messaggi semplici, Sonnet per foto; riepilogo mattutino senza AI |
-| 29/11/2026 | Scrum iterativo, sprint di una settimana, backlog su GitHub (superata, vedi sotto) |
 | 29/11/2026 | Si parte da Casa (bollette e documenti), poi Lavoro (incluso archivio materiali) |
-| 29/11/2026 | Incrementi a obiettivo invece di sprint settimanali; limite di 2 issue in corso |
-| 29/11/2026 | Il progetto avanza al passo del corso: analisi prima del codice (incremento 1 Valore e analisi prima del canale WhatsApp) |
-| 29/11/2026 | n8n e Make valutati come alternative all'orchestrazione in codice con uno spike; web app e Supabase restano (superata il 29/11: scelto n8n, riga sotto) |
-| 29/11/2026 | Due definizioni di fatto: storie utente e task abilitanti |
 | 29/11/2026 | Repository pubblico: nessun dato reale o segreto nel repo |
-| 29/11/2026 | Agente su n8n invece che in codice; regole in Supabase, prompt e contratti nel repo, per passare al codice senza rifare |
+| 29/11/2026 | Agente su n8n invece che in codice; regole, prompt e contratti pensati per passare al codice senza rifare |
 | 29/11/2026 | Per ora uso solo familiare, nessuna commercializzazione |
-| 29/11/2026 | File (foto, PDF) su Google Drive di un account Google dedicato, perché gratis; dati strutturati su Supabase |
+| 29/11/2026 | File (PDF) su Google Drive di un account Google dedicato; dati in un Google Sheet in fase di prova, poi Supabase |
 | 29/11/2026 | Bot Telegram come canale di prova prima di WhatsApp |
-| 29/11/2026 | In fase di prova i dati dei documenti stanno in un Google Sheet; si passa a Supabase quando servono limiti, più utenti o la web app |
-| 29/11/2026 | n8n confermato (valutata e scartata un'orchestrazione tutta in codice); costo zero: locale con tunnel, poi prova Cloud di 14 giorni |
+| 30/11/2026 | In archivio si salva solo il PDF del documento, non la foto originale |
+| 30/11/2026 | Backlog riscritto da zero in italiano, una storia alla volta; Scrum con sprint scelti dal product owner |
+| 08/12/2026 | Si dettagliano solo le storie vicine; prima si chiude un'epica, poi si scrive la prossima |
+| 08/12/2026 | Niente elenco di case preimpostato: ogni documento registra indirizzo di fornitura, POD/PDR e intestatario; se mancano dati obbligatori l'assistente non salva e chiede |
+| 08/12/2026 | Addebito automatico (RID/SDD): stato Pagato, data = scadenza, nota "addebito automatico" |
+| 11/12/2026 | Si resta su n8n Cloud a pagamento; chiave API Anthropic propria per l'agente |
+| 11/12/2026 | Cartella del PDF = mese della data di emissione; se manca, fine del periodo di consumo; se manca anche quello, mese di caricamento con avviso (#46) |
+| 13/12/2026 | Limite d'uso sulla spesa in euro, solo mensile, con avviso all'80% a utente e amministratore (#50) |
+| 13/12/2026 | Pulsanti con logica fissa senza AI per le decisioni frequenti e chiuse; testo libero sempre accettato e mandato all'agente |
 
 ## 12. Domande aperte
 
@@ -220,6 +210,7 @@ I workflow si esportano sempre in `n8n/workflows/`, così si spostano da locale 
 - Partita IVA e intestazione dell'account Meta Business: di chi?
 - Politica Meta sugli assistenti AI su WhatsApp (da gennaio 2026): verificare che il nostro uso rientri prima di vendere ad altri.
 - Quali documenti di casa servono per primi (libretto caldaia, contratti, garanzie, auto)?
+- Valore iniziale del limite di spesa mensile (#50).
 
 ## 13. Riferimenti
 
