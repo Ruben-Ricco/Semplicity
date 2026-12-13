@@ -108,3 +108,22 @@ OCR con Google Docs → PDF → agente (Sonnet 5.5) → nuova riga nel Google Sh
 **Lezione per il metodo**
 Le prime cose che si rompono non sono l'AI ma i collegamenti: permessi, cartelle mancanti, formati dei numeri.
 Conviene provare subito un percorso completo, anche grezzo, prima di rifinire i singoli pezzi.
+
+---
+
+## Sprint 1 — Review (13 dicembre 2026)
+
+**Cosa abbiamo consegnato**
+Sei storie dell'epica "Archivio documenti di casa", tutte testate sul bot di prova: lettura della foto, conferma con i pulsanti Sì / Cambia, archiviazione con PDF su Drive, controllo dei doppioni, limite giornaliero con avvisi di errore, documenti di anni passati. Un utente può fotografare una bolletta e ritrovarla nel registro e su Drive.
+
+**Cosa abbiamo imparato**
+- L'incremento è usabile, ma il blocco vero è un altro: i documenti arrivano quasi sempre come PDF e il bot legge solo le foto. È diventata la storia #49.
+- Una storia "mi sembra fatta" va controllata sui criteri di accettazione: la #40 (pagata / non pagata) risultava fatta per metà, e su un punto l'agente faceva il contrario di quanto chiesto (usava la data di oggi invece di chiederla).
+- Il limite a numero di messaggi non misura il costo vero: un PDF di più pagine costa molto più di un "grazie". Diventa un limite di spesa mensile in euro (#50).
+- Il budget dell'agente, se finisce, lo blocca senza avvisare nessuno: ogni blocco deve essere spiegato all'utente.
+
+**Decisione**
+Pulsanti con logica fissa, senza AI, per le decisioni frequenti a scelta chiusa; testo libero sempre accettato e mandato all'agente. L'AI resta dove serve davvero: leggere i documenti e capire le frasi libere. Si spende meno, il comportamento è prevedibile e testabile, e l'utente non resta mai bloccato in un menu.
+
+**Prossimo passo**
+Scelta delle storie dello Sprint 2.
