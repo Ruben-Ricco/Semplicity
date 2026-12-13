@@ -120,7 +120,7 @@ Foto illeggibile → chiede di rifarla; al massimo 2 tentativi.
 ## 7. Come lavoriamo (Scrum su GitHub)
 
 - **Sprint** con un obiettivo provabile, scelti da Ruben (product owner); una cosa alla volta.
-- **Issue** = storia utente, scritta in italiano: "Come utente / Voglio / Così che", "Dettagli e ipotesi", "Criteri di accettazione" in forma Dato / Quando / Allora. Ruolo sempre generico ("utente").
+- **Issue** = storia utente, scritta in italiano: "Come utente / Voglio / Così che", "Dettagli e ipotesi", "Criteri di accettazione" in forma Dato / Quando / Allora. Il ruolo è chi usa davvero la funzione (utente, amministratore…), mai il nome di una persona.
 - **Epica** = issue madre con label `epic` e storie collegate come sub-issue. Si dettagliano solo le storie vicine: prima si chiude un'epica, poi si scrive la prossima.
 - **Board GitHub Projects**: New issues → Icebox → Backlog → Sprint Backlog → In progress → Review/QA → Done.
 - **Definizione di fatto (storia)**: tutti i criteri di accettazione verificati con un test reale sul bot; workflow e agente pubblicati.
